@@ -8,7 +8,7 @@ export interface  BaseEntity{
 export type Theme = 'light' | 'dark';
 export type Gender = 'male' | 'female' | 'other';
 // src/types/common.types.ts
-export type Status = 'pending' | 'active' | 'inactive' | 'graduated';
+export type Status = 'draft' | 'pending' | 'active' | 'inactive' | 'graduated';
 export type Priority='low'| 'medium' | 'high';
 export type Grade = 'A+' | 'A' | 'B+' | 'B' | 'C+' | 'C' | 'D' | 'F';
 

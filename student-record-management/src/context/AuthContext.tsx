@@ -13,7 +13,7 @@ export interface AuthUser {
   email: string;
   mfaEnabled?: boolean;
   role: UserRole;
-  approvalStatus?: 'pending' | 'active' | 'inactive' | 'graduated';
+  approvalStatus?: 'draft' | 'pending' | 'active' | 'inactive' | 'graduated';
 }
 
 export interface LoginResponse {

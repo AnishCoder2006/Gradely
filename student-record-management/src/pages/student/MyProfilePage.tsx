@@ -86,7 +86,6 @@ const MyProfilePage = ({ setup = false }: MyProfilePageProps) => {
     } else if (!loading) {
       setIsEditing(true);
     }
-    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [student, loading]);
 
   const handleSubmit = async (e: React.FormEvent) => {
