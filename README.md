@@ -8,7 +8,6 @@ A full-stack, role-based academic platform for managing students, courses, grade
 
 Built to explore production-grade patterns — event-driven payment processing, idempotent consumers, distributed caching, and real-time communication — rather than just CRUD over a database.
 
-> Replace `OWNER/REPO` above with your actual GitHub path once the badge is wired up.
 
 ---
 
