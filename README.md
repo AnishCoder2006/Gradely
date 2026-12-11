@@ -41,7 +41,7 @@ real-time updates over Socket.IO.
 | **Attendance** | Teachers mark attendance per course, date and lecture slot. Students see overall and per-course rates with a dated log. |
 | **Fees and payments** | Admins publish fees. Students pay through Razorpay, and each payment is verified by signature and processed exactly once. |
 | **Real-time** | Announcements, payment confirmations and a doubt forum with typing indicators and online presence, over Socket.IO. |
-| **Security** | JWT sessions, bcrypt password hashing, optional TOTP two-factor login with QR enrollment, Helmet headers, Zod input validation. |
+| **Security** | Admin accounts can't be self-registered, JWT sessions, bcrypt password hashing, optional TOTP two-factor login with QR enrollment, Helmet headers, Zod input validation. |
 | **Light and dark themes** | Follows the system setting, switchable from the header. |
 
 ## Screenshots
@@ -100,6 +100,7 @@ full event-driven path runs locally with Docker Compose.
 | Free hosting has no message broker | `KAFKA_ENABLED` and `REDIS_ENABLED` switch the dependencies off; payments fall back to the synchronous path and caching to in-memory | `GET /api/health` reports a switched-off dependency as `disabled`, not `down`, and returns 503 only when an *enabled* one is unreachable |
 | Real-time events must reach users on any server instance | Socket.IO uses the **Redis pub/sub adapter**, so an event emitted on one instance reaches sockets on all of them | Runs in the live deployment |
 | Access rules must hold at the API, not only in the UI | `protect` (JWT) and `restrictTo(...roles)` middleware on every route; teachers can mark attendance only for courses assigned to them | Tests: each role is allowed or denied on representative routes |
+| Anyone could sign up as an admin | Public sign-up accepts only `student` or `teacher` and answers `admin` with 403; admins are created with `npm run create-admin`, which reads credentials from environment variables and never resets an existing password | Tests: admin sign-up is refused, unknown roles are rejected, the command creates or promotes without touching passwords |
 | Repeated reads of the announcements feed | A Redis response cache with a 3-minute TTL, cleared whenever an announcement is created or deleted; responses carry `X-Cache: HIT` or `MISS` | Test: cache hits, misses, writes and pattern clearing, plus the fallback when Redis is off |
 
 ## Tech stack
@@ -149,7 +150,18 @@ cd student-record-management
 npm ci && npm run dev
 ```
 
-The first account you register as **admin** can approve students, publish fees and create courses.
+Sign-up creates students and teachers only. Create an admin from the command line; the password comes from an
+environment variable so it never appears in shell history:
+
+```bash
+cd student-record-backend
+ADMIN_NAME="Your Name" ADMIN_EMAIL=you@example.com ADMIN_PASSWORD='at-least-12-characters' npm run create-admin:dev
+```
+
+With Docker, run it inside the API container:
+`docker compose exec -e ADMIN_NAME -e ADMIN_EMAIL -e ADMIN_PASSWORD backend npm run create-admin`, with the three
+variables exported in your shell first. Given an existing email, the command promotes that account and leaves its
+password unchanged.
 
 <details>
 <summary><b>Environment variables</b></summary>
@@ -173,7 +185,7 @@ The first account you register as **admin** can approve students, publish fees a
 
 | Suite | Command | What it proves |
 |---|---|---|
-| Backend tests | `cd student-record-backend && npm test` | 25 tests in 8 files: payment idempotency, Razorpay signatures, JWT and TOTP, RBAC, the Redis cache and its fallback, GPA maths, the health check. MongoDB runs in memory |
+| Backend tests | `cd student-record-backend && npm test` | 32 tests in 9 files: payment idempotency, Razorpay signatures, JWT and TOTP, sign-up roles and admin creation, RBAC, the Redis cache and its fallback, GPA maths, the health check. MongoDB runs in memory |
 | Type-check, lint, build | `npm run type-check && npm run lint && npm run build` in each app | Strict TypeScript and ESLint pass and both apps build |
 
 GitHub Actions runs all of this on every push and pull request to `main`, with `node_modules` and the
@@ -221,3 +233,4 @@ docs/images/                  Screenshots
 <div align="center">
 Built by <a href="https://github.com/AnishCoder2006">Anish</a> · <a href="https://anish-sh.vercel.app">Portfolio</a>
 </div>
+  

@@ -2,14 +2,13 @@ import { useState } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { useAuth, UserRole } from '../context/AuthContext';
 import { useTheme } from '../context/ThemeContext';
-import { Eye, EyeOff, GraduationCap, BookOpen, Shield, ArrowRight, KeyRound, ArrowLeft } from 'lucide-react';
+import { Eye, EyeOff, GraduationCap, BookOpen, ArrowRight, KeyRound, ArrowLeft } from 'lucide-react';
 
 type Mode = 'login' | 'register' | 'mfa';
 
 const ROLES: { value: UserRole; label: string; icon: React.ElementType; color: string }[] = [
   { value: 'student', label: 'Student', icon: GraduationCap, color: '#22c55e' },
   { value: 'teacher', label: 'Teacher', icon: BookOpen, color: '#3b82f6' },
-  { value: 'admin', label: 'Admin', icon: Shield, color: '#a855f7' },
 ];
 
 const AuthPage = () => {
@@ -351,7 +350,7 @@ const AuthPage = () => {
                   {mode === 'register' && (
                     <div>
                       <label style={labelStyle}>Select Role</label>
-                      <div style={{ display: 'grid', gridTemplateColumns: 'repeat(3, 1fr)', gap: 10 }}>
+                      <div style={{ display: 'grid', gridTemplateColumns: 'repeat(2, 1fr)', gap: 10 }}>
                         {ROLES.map(r => {
                           const selected = role === r.value;
                           const colorMap: { [key: string]: string } = {

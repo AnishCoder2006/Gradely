@@ -5,6 +5,8 @@
     "dev": "ts-node-dev --respawn --transpile-only src/server.ts",
     "build": "tsc",
     "start": "node dist/server.js",
+    "create-admin": "node dist/scripts/createAdmin.js",
+    "create-admin:dev": "ts-node --transpile-only src/scripts/createAdmin.ts",
     "type-check": "tsc --noEmit",
     "lint": "eslint .",
     "test": "vitest run",

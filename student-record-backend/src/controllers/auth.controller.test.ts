@@ -49,6 +49,44 @@ describe('authentication domain flows', () => {
         expect(response.json).toHaveBeenCalledWith(expect.objectContaining({ message: 'Not authorised. Invalid token.' }));
     });
 
+    describe('public sign-up roles', () => {
+        const signUp = async (role?: string) => {
+            const response = createResponse();
+            const body: Record<string, unknown> = { name: 'New User', email: `new-${role ?? 'none'}@example.com`, password: 'password123' };
+            if (role !== undefined) body.role = role;
+            await authController.register(createRequest(body), response, vi.fn());
+            return response;
+        };
+
+        it('refuses to create an admin account', async () => {
+            const response = await signUp('admin');
+
+            expect(response.status).toHaveBeenCalledWith(403);
+            expect(await User.countDocuments({ role: 'admin' })).toBe(0);
+        });
+
+        it('rejects an unknown role', async () => {
+            const response = await signUp('superuser');
+
+            expect(response.status).toHaveBeenCalledWith(400);
+            expect(await User.countDocuments()).toBe(0);
+        });
+
+        it('creates a student when no role is given', async () => {
+            const response = await signUp();
+
+            expect(response.status).toHaveBeenCalledWith(201);
+            expect((await User.findOne({ email: 'new-none@example.com' }))?.role).toBe('student');
+        });
+
+        it('creates a teacher when asked', async () => {
+            const response = await signUp('teacher');
+
+            expect(response.status).toHaveBeenCalledWith(201);
+            expect((await User.findOne({ email: 'new-teacher@example.com' }))?.role).toBe('teacher');
+        });
+    });
+
     describe('TOTP verification', () => {
         const secret = 'JBSWY3DPEHPK3PXP';
         const fixedTime = new Date('2026-01-01T00:00:00.000Z');

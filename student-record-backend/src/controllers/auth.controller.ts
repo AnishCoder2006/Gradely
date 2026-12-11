@@ -11,6 +11,8 @@ const authenticator = otpAuth || (otplib && otplib.authenticator);
 const JWT_SECRET = process.env.JWT_SECRET || 'your-super-secret-jwt-key-change-in-production';
 const JWT_EXPIRES_IN = process.env.JWT_EXPIRES_IN || '7d';
 
+const PUBLIC_SIGNUP_ROLES: readonly UserRole[] = ['student', 'teacher'];
+
 const generateToken = (id: string, role: UserRole) => {
   return jwt.sign({ id, role }, JWT_SECRET, { expiresIn: JWT_EXPIRES_IN } as any);
 };
@@ -46,7 +48,25 @@ export class AuthController {
         return;
       }
 
-      const assignedRole: UserRole = (role as UserRole) || 'student';
+      // Public sign-up can only create students and teachers. Admin accounts
+      // are created by an operator with `npm run create-admin`, never through
+      // this endpoint, so a stranger cannot sign themselves up as an admin.
+      const requestedRole = role ?? 'student';
+      if (requestedRole === 'admin') {
+        res.status(403).json({
+          success: false,
+          message: 'Admin accounts cannot be created through sign-up',
+        });
+        return;
+      }
+      if (!PUBLIC_SIGNUP_ROLES.includes(requestedRole)) {
+        res.status(400).json({
+          success: false,
+          message: 'Role must be student or teacher',
+        });
+        return;
+      }
+      const assignedRole: UserRole = requestedRole;
 
       // Students start as inactive (pending admin approval later, once
       // they've completed and submitted their profile). Admins and
