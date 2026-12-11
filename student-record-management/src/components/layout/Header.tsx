@@ -102,7 +102,7 @@ export const Header = () => {
                   textTransform: 'uppercase',
                   color: roleBadge.color,
                   backgroundColor: `${roleBadge.color}18`,
-                  border: `1px solid ${roleBadge.color}33`,
+                  border: `1px solid color-mix(in srgb, ${roleBadge.color} 20%, transparent)`,
                   padding: '1px 6px',
                   borderRadius: 4,
                   lineHeight: 1.2,

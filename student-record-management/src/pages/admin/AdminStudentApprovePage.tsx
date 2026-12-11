@@ -66,7 +66,7 @@ const AdminStudentApprovePage = () => {
     if (filter === 'all') return true;
     if (filter === 'pending') return isSubmittedPending(s);
     if (filter === 'active') return s.studentRecord?.status === 'active';
-    if (filter === 'inactive') return !s.isActive || s.studentRecord?.status === 'inactive';
+    if (filter === 'inactive') return s.studentRecord?.status === 'inactive';
     return true;
   });
 
@@ -74,7 +74,7 @@ const AdminStudentApprovePage = () => {
     all: students.length,
     pending: students.filter(isSubmittedPending).length,
     active: students.filter(s => s.studentRecord?.status === 'active').length,
-    inactive: students.filter(s => !s.isActive || s.studentRecord?.status === 'inactive').length,
+    inactive: students.filter(s => s.studentRecord?.status === 'inactive').length,
   };
 
   const getStatusInfo = (s: any) => {

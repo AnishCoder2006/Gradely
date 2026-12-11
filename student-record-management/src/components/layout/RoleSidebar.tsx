@@ -117,7 +117,7 @@ export const RoleSidebar = ({ isCollapsed, onToggle }: RoleSidebarProps) => {
             textTransform: 'uppercase' as const, color,
             backgroundColor: color + '15',
             padding: '3px 10px', borderRadius: 6,
-            border: `1px solid ${color}22`,
+            border: `1px solid color-mix(in srgb, ${color} 14%, transparent)`,
           }}>
             {role} portal
           </span>
@@ -159,7 +159,7 @@ export const RoleSidebar = ({ isCollapsed, onToggle }: RoleSidebarProps) => {
             className="avatar"
             style={{
               width: 32, height: 32, fontSize: 11,
-              background: `linear-gradient(135deg, ${color}dd, ${color}99)`,
+              background: `linear-gradient(135deg, ${color}, color-mix(in srgb, ${color} 70%, #0f172a))`,
               color: '#ffffff',
               borderRadius: 8,
               flexShrink: 0,

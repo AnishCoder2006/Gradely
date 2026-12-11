@@ -25,10 +25,13 @@
   --accent-subtle: #eef2ff;
   --data-accent: #0d9488;
   --data-accent-subtle: #ccfbf1;
+  --accent-primary: #4f46e5;
+  --accent-primary-muted: #818cf8;
 
   /* Refined, thin, high-contrast borders */
   --border: rgba(15, 23, 42, 0.10);
   --border-strong: rgba(15, 23, 42, 0.18);
+  --border-subtle: rgba(15, 23, 42, 0.07);
 
   /* Status Colors */
   --success: #0d9488;       /* Vibrant teal-green */
@@ -37,6 +40,9 @@
   --error-bg: #fff1f2;
   --warning: #b45309;
   --warning-bg: #fff7ed;
+  --status-success: #0d9488;
+  --status-destructive: #be123c;
+  --status-warning: #b45309;
   --role-admin: #4f46e5;
   --role-teacher: #0284c7;
   --role-student: #0891b2;
