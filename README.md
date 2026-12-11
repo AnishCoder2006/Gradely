@@ -1,292 +1,223 @@
+<div align="center">
+
+# Gradely
+
+**A student records platform with separate portals for admins, teachers and students.**
+
+Grades, attendance, fees and announcements in one place, with Razorpay payments processed exactly once and
+real-time updates over Socket.IO.
+
 [![CI](https://github.com/AnishCoder2006/Gradely/actions/workflows/ci.yml/badge.svg)](https://github.com/AnishCoder2006/Gradely/actions/workflows/ci.yml)
-![License](https://img.shields.io/badge/license-MIT-blue.svg)
-![TypeScript](https://img.shields.io/badge/TypeScript-Strict-3178C6)
+![TypeScript](https://img.shields.io/badge/TypeScript-3178C6?logo=typescript&logoColor=white)
+![React](https://img.shields.io/badge/React-20232A?logo=react&logoColor=61DAFB)
+![Node.js](https://img.shields.io/badge/Node.js-5FA04E?logo=nodedotjs&logoColor=white)
+![Express](https://img.shields.io/badge/Express-000000?logo=express&logoColor=white)
+![MongoDB](https://img.shields.io/badge/MongoDB-47A248?logo=mongodb&logoColor=white)
+![Redis](https://img.shields.io/badge/Redis-FF4438?logo=redis&logoColor=white)
+![Socket.IO](https://img.shields.io/badge/Socket.IO-010101?logo=socketdotio&logoColor=white)
+![Docker](https://img.shields.io/badge/Docker-2496ED?logo=docker&logoColor=white)
 
-# Student Record Management System
+**[Live demo](https://gradely-virid.vercel.app)** ·
+[Features](#features) · [Screenshots](#screenshots) · [Architecture](#architecture) ·
+[Engineering highlights](#engineering-highlights) · [Quick start](#quick-start) · [Testing](#testing-and-ci)
 
-A full-stack, role-based academic platform for managing students, courses, grades, attendance, fees, and communication across three portals: **Admin**, **Teacher**, and **Student**.
+<br/>
 
-Built to explore production-grade patterns — event-driven payment processing, idempotent consumers, distributed caching, and real-time communication — rather than just CRUD over a database.
+<img src="docs/images/student-attendance-dark.webp" alt="A student's attendance page in dark mode: overall 90%, per-course tabs and a dated present/absent log" width="900"/>
 
+<sub>A student's attendance: overall rate, a tab per course, and every marked lecture.</sub>
 
----
-
-## Table of Contents
-
-- [Why this exists](#why-this-exists)
-- [Architecture](#architecture)
-- [Feature overview](#feature-overview)
-- [Tech stack](#tech-stack)
-- [Getting started](#getting-started)
-- [Environment variables](#environment-variables)
-- [API health](#api-health)
-- [Testing & CI](#testing--ci)
-- [Deployment](#deployment)
-- [Project structure](#project-structure)
-- [Resume bullets](#resume-bullets)
+</div>
 
 ---
 
-## Why this exists
+## Features
 
-Most student-management projects stop at authentication and a CRUD table. This one is built around a few deliberate systems-design decisions instead:
+| | |
+|---|---|
+| **Three portals, one app** | Admin, teacher and student views, with role-based access checked on every API route, not just hidden in the UI. |
+| **Student onboarding** | Students sign up, complete a profile and submit it. An admin approves or rejects, and the student's portal unlocks on approval. |
+| **Grades** | Teachers enter CIE and SEE marks. Students see a grade sheet, a credit-weighted GPA on a 10-point scale, and credits completed. |
+| **Attendance** | Teachers mark attendance per course, date and lecture slot. Students see overall and per-course rates with a dated log. |
+| **Fees and payments** | Admins publish fees. Students pay through Razorpay, and each payment is verified by signature and processed exactly once. |
+| **Real-time** | Announcements, payment confirmations and a doubt forum with typing indicators and online presence, over Socket.IO. |
+| **Security** | JWT sessions, bcrypt password hashing, optional TOTP two-factor login with QR enrollment, Helmet headers, Zod input validation. |
+| **Light and dark themes** | Follows the system setting, switchable from the header. |
 
-- **Payments are event-driven, not synchronous.** A successful Razorpay payment publishes a `payment.completed` event to Kafka rather than generating a receipt inline — so receipt generation, audit logging, and real-time notification are decoupled from the payment request itself.
-- **Consumers are idempotent by design.** Kafka guarantees at-least-once delivery, not exactly-once — so every event is checked against a `ProcessedEvent` record before its side effects run, preventing duplicate receipts if a consumer rebalances or redelivers.
-- **Infrastructure dependencies degrade gracefully instead of taking the app down.** Both Redis and Kafka can be disabled via environment flags (`REDIS_ENABLED`, `KAFKA_ENABLED`), with the application falling back to in-memory caching and synchronous payment processing respectively — so the app runs correctly with or without that infrastructure present.
+## Screenshots
 
-That last point is also why this can be demoed and deployed for free — see [Kafka modes](#kafka-modes) below.
+<table>
+<tr>
+<td width="50%"><img src="docs/images/admin-approvals.webp" alt="Admin student approvals page"/><br/><sub><b>Admin:</b> review student registrations. Approved, pending and rejected are counted separately.</sub></td>
+<td width="50%"><img src="docs/images/teacher-attendance.webp" alt="Teacher marking attendance"/><br/><sub><b>Teacher:</b> mark attendance for a course, date and lecture slot.</sub></td>
+</tr>
+<tr>
+<td><img src="docs/images/student-grades.webp" alt="Student grade sheet with GPA"/><br/><sub><b>Student:</b> grade sheet, cumulative GPA and credits completed.</sub></td>
+<td><img src="docs/images/student-progress.webp" alt="Student progress charts"/><br/><sub><b>Student:</b> score trajectory and attendance against scores, per course.</sub></td>
+</tr>
+<tr>
+<td><img src="docs/images/admin-grades.webp" alt="Admin grades table with CIE and SEE records"/><br/><sub><b>Admin:</b> every CIE and SEE record, with pass rate and average score.</sub></td>
+<td><img src="docs/images/fee-payments.webp" alt="Student fee payments page"/><br/><sub><b>Student:</b> outstanding fees, paid through Razorpay checkout.</sub></td>
+</tr>
+<tr>
+<td colspan="2" align="center"><img src="docs/images/sign-in.webp" alt="Gradely sign-in page" width="640"/><br/><sub>Sign in or create an account. Two-factor codes are asked for here when enabled.</sub></td>
+</tr>
+</table>
 
 ## Architecture
 
 ```text
-                    React + Vite frontend
-                            |
-                    REST API + Socket.IO
-                            |
-                Express + TypeScript backend
-                 /            |             \
-            MongoDB         Redis          Kafka (optional)
-                                              |
-                                       payment.completed
-                                              |
-                              receipt + audit log + Socket.IO push
+             React + Vite SPA  (Redux Toolkit, RTK Query)
+                 |                          |
+              REST /api                 Socket.IO
+                 |                          |
+        Express + TypeScript API  ------  Socket.IO server
+        auth · RBAC · Zod · Helmet        rooms per user and per doubt thread
+                 |                          |
+     +-----------+-----------+              |
+     |           |           |              |
+  MongoDB      Redis      Kafka        Redis pub/sub adapter
+  (11 models)  cache,     (optional)   (fan-out across API instances)
+               adapter       |
+                             v
+                    payment.completed
+                             |
+            idempotent handler: audit log, receipt number,
+            real-time "payment completed" push to the student
 ```
 
-### Kafka modes
+**One payment, two paths, one handler.** When a payment is verified, the API publishes a `payment.completed`
+event if Kafka is enabled, or calls the same handler directly if it isn't. Either way, the handler records the
+event's ID first and skips any event it has already seen. The live deployment runs without a broker, and the
+full event-driven path runs locally with Docker Compose.
 
-Two modes, same idempotent processing logic underneath — only the trigger changes.
+## Engineering highlights
 
-**Local / full demo — `docker compose up --build`**
-Runs the complete stack including a real Kafka broker. `KAFKA_ENABLED=true`. A successful payment publishes `payment.completed`; the consumer performs idempotent receipt generation, audit logging, and a Socket.IO push to the paying student — the full event-driven pipeline, live.
-
-**Production (no hosted broker required) — `KAFKA_ENABLED=false`**
-The same idempotent side-effect function runs synchronously inside the payment verification request instead of via a consumer. No behavior is lost — receipts, audit logs, and notifications still happen — it's just triggered inline rather than asynchronously. `GET /api/health` reports Kafka as `"disabled"`, not `"down"`, since this is an intentional configuration rather than a failure.
-
-This means the app is fully deployable on free-tier hosting without a paid Kafka broker, while the real event-driven pipeline remains fully functional and demoable locally via Docker Compose.
-
-## Feature overview
-
-### Admin portal
-- Approve or reject student registrations
-- Review and approve/reject teacher course proposals, with rejection reason
-- Assign and unassign teachers to approved courses
-- View all payment transactions, filter by status
-- Audit log viewer
-- Manage announcements, fees, courses, grades, and attendance
-
-### Teacher portal
-- View assigned courses and enrolled students
-- Mark daily attendance per course
-- Enter CIE / SEE exam grades with letter-grade mapping
-- Propose new courses for admin approval
-- Reply to student doubts in real time
-
-### Student portal
-- **Dashboard:** live GPA, attendance rate, payment status, activity feed
-- **Grades:** CIE/SEE breakdown with visual letter-grade cards
-- **Attendance:** calendar heatmap and trend chart
-- **GPA planner** with radar/bar visualizations
-- Fee payment via Razorpay checkout
-- Profile management
-- Doubt forum with real-time threading, typing indicators, and presence
-
-### Cross-cutting
-- JWT authentication with TOTP-based MFA (QR-code enrollment) and bcrypt password hashing
-- Three-tier RBAC (Admin / Teacher / Student) enforced at the middleware level
-- Redis TTL response caching with automatic invalidation on mutation, exposed via `X-Cache: HIT/MISS`
-- Redis-backed distributed rate limiting, consistent across horizontally scaled instances
-- Socket.IO with a Redis pub/sub adapter for real-time events across multiple backend instances
-- Structured logging via Pino, with sensitive fields redacted
-- PDF report export (grades/attendance) via html2canvas + jsPDF
+| Problem | What was built | How it's checked |
+|---|---|---|
+| A redelivered payment event could create a second receipt and audit entry | Each event ID is inserted into a `ProcessedEvent` collection with a **unique index** before any side effect runs. A duplicate-key error means "already done", so the handler returns early | Test: the same `payment.completed` event delivered twice produces one audit entry |
+| Payment confirmations can be forged | The checkout callback and the Razorpay **webhook** both verify an **HMAC-SHA256 signature**; the webhook compares it with `crypto.timingSafeEqual` on the raw request body | Tests: a valid signature marks the payment paid; a tampered one marks it failed |
+| Free hosting has no message broker | `KAFKA_ENABLED` and `REDIS_ENABLED` switch the dependencies off; payments fall back to the synchronous path and caching to in-memory | `GET /api/health` reports a switched-off dependency as `disabled`, not `down`, and returns 503 only when an *enabled* one is unreachable |
+| Real-time events must reach users on any server instance | Socket.IO uses the **Redis pub/sub adapter**, so an event emitted on one instance reaches sockets on all of them | Runs in the live deployment |
+| Access rules must hold at the API, not only in the UI | `protect` (JWT) and `restrictTo(...roles)` middleware on every route; teachers can mark attendance only for courses assigned to them | Tests: each role is allowed or denied on representative routes |
+| Repeated reads of the announcements feed | A Redis response cache with a 3-minute TTL, cleared whenever an announcement is created or deleted; responses carry `X-Cache: HIT` or `MISS` | Test: cache hits, misses, writes and pattern clearing, plus the fallback when Redis is off |
 
 ## Tech stack
 
 | Layer | Technologies |
 |---|---|
-| **Frontend** | React 18, TypeScript, Redux Toolkit, RTK Query, React Router, Socket.IO Client, Recharts, Lucide React, Vite |
-| **Backend** | Node.js, Express, TypeScript, MongoDB, Mongoose, Redis (ioredis), KafkaJS, Socket.IO, JWT, bcryptjs, otplib, qrcode, Razorpay, Pino |
-| **Testing** | Vitest, Supertest, MongoDB Memory Server |
-| **Quality** | ESLint, strict TypeScript, GitHub Actions CI |
-| **Infrastructure** | Docker, Docker Compose, MongoDB, Redis, Kafka, ZooKeeper, Nginx |
+| Frontend | React 18, TypeScript, Vite, Redux Toolkit, RTK Query, React Router, Recharts, Socket.IO client, jsPDF, Lucide icons |
+| Backend | Node.js, Express, TypeScript, Mongoose, Zod, Helmet, Pino, Socket.IO |
+| Data | MongoDB, Redis (`redis` client, Socket.IO adapter), Kafka via KafkaJS (optional) |
+| Auth and payments | JWT, bcryptjs, otplib (TOTP), qrcode, Razorpay |
+| Testing | Vitest, Supertest, mongodb-memory-server |
+| Operations | Docker (multi-stage images), Docker Compose, Nginx, GitHub Actions, Vercel, Render |
 
-## Getting started
+## Quick start
 
-### Option 1 — full stack with Docker (recommended, includes Kafka)
+**Everything in Docker,** including MongoDB, Redis and Kafka:
 
 ```bash
-cp .env.example .env
-# set at least JWT_SECRET in .env
-
+git clone https://github.com/AnishCoder2006/Gradely.git
+cd Gradely
+cp .env.example .env        # set JWT_SECRET; Razorpay keys are optional
 docker compose up --build
 ```
 
 | Service | URL |
 |---|---|
-| Frontend | http://localhost:5173 |
-| Backend | http://localhost:5000 |
-| Health check | http://localhost:5000/api/health |
-| Kafka broker | localhost:9092 |
-| MongoDB | localhost:27017 |
-| Redis | localhost:6379 |
+| App | http://localhost:5173 |
+| API | http://localhost:5000 |
+| Health | http://localhost:5000/api/health |
+
+**Or run the two apps directly** (Node 22, plus a local MongoDB):
 
 ```bash
-docker compose down          # stop services, keep data
-docker compose down -v       # stop and wipe MongoDB/Redis volumes — only when you mean it
-```
-
-### Option 2 — frontend and backend separately (Kafka disabled by default)
-
-**Backend** — `student-record-backend/.env`:
-
-```env
-MONGO_URI=mongodb://localhost:27017/student-record-management
-PORT=5000
-NODE_ENV=development
-JWT_SECRET=replace-with-a-long-local-secret
-JWT_EXPIRES_IN=7d
-REDIS_ENABLED=true
-REDIS_URL=redis://localhost:6379
-KAFKA_ENABLED=false
+# terminal 1: API
+cd student-record-backend
+cat > .env <<'ENV'
+MONGO_URI=mongodb://localhost:27017/gradely
+JWT_SECRET=replace-with-a-long-random-secret
 CLIENT_URL=http://localhost:5173
-```
+REDIS_ENABLED=false
+KAFKA_ENABLED=false
+ENV
+npm ci && npm run dev
 
-```bash
-cd student-record-backend
-npm ci
-npm run dev
-```
-
-**Frontend** — in a second terminal:
-
-```bash
+# terminal 2: web app
 cd student-record-management
-npm ci
-npm run dev
+npm ci && npm run dev
 ```
 
-This profile runs the full app with Kafka disabled unless you point it at a running broker yourself. Use Docker Compose (Option 1) when you specifically want to demo the event-driven pipeline.
+The first account you register as **admin** can approve students, publish fees and create courses.
 
-## Environment variables
+<details>
+<summary><b>Environment variables</b></summary>
+<br/>
 
-Secrets are never committed — `.env` is gitignored throughout.
+| Variable | Used by | Purpose |
+|---|---|---|
+| `MONGO_URI` | API | MongoDB connection string |
+| `JWT_SECRET`, `JWT_EXPIRES_IN` | API | Token signing and lifetime |
+| `REDIS_ENABLED`, `REDIS_URL` | API | Cache, Socket.IO adapter (on unless set to `false`) |
+| `KAFKA_ENABLED`, `KAFKA_BROKERS` | API | Event-driven payment path (on unless set to `false`) |
+| `RAZORPAY_KEY_ID`, `RAZORPAY_KEY_SECRET`, `RAZORPAY_WEBHOOK_SECRET` | API | Payments |
+| `CLIENT_URL` | API | CORS origin |
+| `VITE_API_URL`, `VITE_SOCKET_URL` | Web app | Where the API and Socket.IO server live |
 
-**Backend**
+`.env` files are gitignored. The root `.env.example` lists what Docker Compose needs.
 
-```text
-MONGO_URI
-REDIS_URL
-REDIS_ENABLED
-KAFKA_ENABLED
-KAFKA_BROKERS
-JWT_SECRET
-JWT_EXPIRES_IN
-CLIENT_URL
-RAZORPAY_KEY_ID
-RAZORPAY_KEY_SECRET
-RAZORPAY_WEBHOOK_SECRET
-LOG_LEVEL
-```
+</details>
 
-**Frontend**
+## Testing and CI
 
-```text
-VITE_API_URL
-VITE_SOCKET_URL
-```
+| Suite | Command | What it proves |
+|---|---|---|
+| Backend tests | `cd student-record-backend && npm test` | 25 tests in 8 files: payment idempotency, Razorpay signatures, JWT and TOTP, RBAC, the Redis cache and its fallback, GPA maths, the health check. MongoDB runs in memory |
+| Type-check, lint, build | `npm run type-check && npm run lint && npm run build` in each app | Strict TypeScript and ESLint pass and both apps build |
 
-## API health
-
-`GET /api/health` reports live dependency status:
-
-```json
-{
-  "success": true,
-  "message": "API running",
-  "dependencies": {
-    "mongo": "up",
-    "redis": "up",
-    "kafka": "disabled"
-  }
-}
-```
-
-Returns `503` if an enabled dependency is unreachable. A deliberately disabled dependency (Redis or Kafka) never fails the check — that distinction is the whole point of the graceful-degradation design.
-
-## Testing & CI
-
-```bash
-# frontend
-cd student-record-management
-npm run type-check && npm run lint && npm run build
-
-# backend
-cd student-record-backend
-npm run type-check && npm run lint && npm test && npm run build
-```
-
-Backend test coverage focuses on the parts of the system where correctness actually matters, not blanket line coverage:
-
-- **Kafka consumer idempotency** — the same `payment.completed` event processed twice does not create duplicate receipts or audit entries
-- **RBAC** — each of the three roles is correctly allowed/denied on representative protected routes
-- **Razorpay signature verification** — valid and tampered signatures, SDK mocked
-- **JWT + TOTP auth** — token issuance/expiry, valid/wrong/expired MFA codes, deterministic time source
-- **Redis cache helpers** — hit/miss behavior and fallback when `REDIS_ENABLED=false`
-- **`/api/health`** — correct status per dependency state
-
-CI (GitHub Actions, `ci.yml`) runs on every push and PR to `main`: reproducible installs (`npm ci`), type-checking, linting, the full Vitest suite, and both frontend/backend builds — with `node_modules` and `mongodb-memory-server` binary caching to keep runs fast.
+GitHub Actions runs all of this on every push and pull request to `main`, with `node_modules` and the
+in-memory MongoDB binary cached between runs.
 
 ## Deployment
 
-Multi-stage Docker images: [`student-record-backend/Dockerfile`](student-record-backend/Dockerfile) (Node build → slim production runtime) and [`student-record-management/Dockerfile`](student-record-management/Dockerfile) (Vite build → Nginx).
+The [live demo](https://gradely-virid.vercel.app) runs the web app on **Vercel** and the API on **Render**, with
+managed MongoDB and Redis and Kafka switched off. The API is on a free plan, so the first request after a quiet
+period can take up to a minute while it wakes.
 
-**Hobby-tier deployment (free), Kafka disabled:**
-
-```env
-NODE_ENV=production
-KAFKA_ENABLED=false
-REDIS_ENABLED=true
-MONGO_URI=<managed MongoDB URL>
-REDIS_URL=<managed Redis URL>
-JWT_SECRET=<long random secret>
-CLIENT_URL=<frontend URL>
-```
-
-- Backend → Railway or Render (Docker deploy, health check path `GET /api/health`)
-- Database → MongoDB Atlas free tier
-- Cache → Railway/Render managed Redis free tier
-- Frontend → Vercel or Netlify, built with `VITE_API_URL` and `VITE_SOCKET_URL` pointed at the deployed backend
-
-**If you want the live deployment to run the real Kafka pipeline** rather than the synchronous fallback, point `KAFKA_BROKERS` at a managed broker (e.g. Confluent Cloud) and set `KAFKA_ENABLED=true` — note this typically requires a paid or trial-credit plan, which is why it's off by default here.
+Both apps ship as multi-stage Docker images: the API builds TypeScript and runs on a slim Node image, and the web
+app is built by Vite and served by Nginx.
 
 ## Project structure
 
-```text
-.
-├── student-record-backend/       # Express + TypeScript API
-│   ├── src/
-│   │   ├── controllers/
-│   │   ├── models/                # 11 Mongoose models
-│   │   ├── middleware/            # auth, RBAC, rate limiting
-│   │   ├── services/               # kafka, redis, cache helpers
-│   │   └── tests/                  # Vitest suites
-│   └── Dockerfile
-├── student-record-management/    # React + TypeScript SPA
-│   ├── src/
-│   │   ├── features/                # Redux Toolkit slices + RTK Query APIs
-│   │   ├── components/
-│   │   └── pages/                   # Admin / Teacher / Student portals
-│   └── Dockerfile
-├── docker-compose.yml
-└── .github/workflows/ci.yml
+```
+student-record-backend/       Express + TypeScript API
+  src/controllers/            Route handlers: auth, students, courses, grades, attendance, fees, payments
+  src/models/                 11 Mongoose models, including ProcessedEvent for idempotency
+  src/middleware/             JWT auth, RBAC, response cache, rate limits, errors
+  src/services/               Kafka, Redis, audit log
+  src/socket.ts               Socket.IO server: presence, doubt threads, user rooms
+student-record-management/    React + TypeScript web app
+  src/pages/                  Admin, teacher and student pages
+  src/store/                  Redux Toolkit store and RTK Query API
+  src/components/             Layout, tables, charts, modals
+docker-compose.yml            MongoDB, Redis, Kafka, API and web app
+.github/workflows/ci.yml      Type-check, lint, test and build on every push
+docs/images/                  Screenshots
 ```
 
-## Resume bullets
+## Limitations
 
-- Designed an event-driven payment pipeline with KafkaJS and idempotent consumer processing for receipts, audit logs, and real-time notifications, with a synchronous fallback mode for deployments without a hosted broker.
-- Integrated Redis for TTL response caching, cache invalidation, distributed rate limiting, and Socket.IO horizontal-scaling support, with a full in-memory fallback when Redis is unavailable.
-- Built TOTP-based MFA with QR-code enrollment, JWT authentication, bcrypt password hashing, and three-tier RBAC enforced at the middleware level.
-- Developed real-time announcements and a threaded doubt forum using authenticated Socket.IO connections, typing indicators, and presence tracking.
-- Integrated Razorpay order creation and HMAC signature verification, with both synchronous and Kafka-backed payment-completion paths.
-- Built a responsive Admin/Teacher/Student multi-portal SPA in React, Redux Toolkit, and RTK Query with optimistic updates and tag-based cache invalidation.
-- Added targeted Vitest integration coverage for Kafka idempotency, RBAC, payment verification, authentication, and Redis-backed workflows; wired into a GitHub Actions CI pipeline with type-checking, linting, and build verification on every PR.
+- **The admin dashboard's charts are placeholders.** Its student and course counts are live, but the GPA tile and the
+  two charts show sample values.
+- **Rate limits are per instance.** A Redis store is wired in, but each limiter picks its store when the module
+  loads, before Redis connects, so it uses memory.
+- **Only the announcements feed is cached.** Other reads go to MongoDB every time.
+- **The Kafka path runs only locally.** The live deployment uses the synchronous fallback, which runs the same
+  handler.
+
+---
+
+<div align="center">
+Built by <a href="https://github.com/AnishCoder2006">Anish</a> · <a href="https://anish-sh.vercel.app">Portfolio</a>
+</div>
