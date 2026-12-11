@@ -1,4 +1,4 @@
-![CI](https://github.com/OWNER/REPO/actions/workflows/ci.yml/badge.svg)
+[![CI](https://github.com/AnishCoder2006/Gradely/actions/workflows/ci.yml/badge.svg)](https://github.com/AnishCoder2006/Gradely/actions/workflows/ci.yml)
 ![License](https://img.shields.io/badge/license-MIT-blue.svg)
 ![TypeScript](https://img.shields.io/badge/TypeScript-Strict-3178C6)
 
