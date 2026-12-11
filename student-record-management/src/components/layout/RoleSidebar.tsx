@@ -97,10 +97,10 @@ export const RoleSidebar = ({ isCollapsed, onToggle }: RoleSidebarProps) => {
       >
         {!isCollapsed && (
           <div style={{ display: 'flex', alignItems: 'center', gap: 10 }}>
-            <div className="sidebar-logo">S</div>
+            <div className="sidebar-logo" aria-hidden="true"><GraduationCap size={21} strokeWidth={2.1} /></div>
             <div>
               <p className="sidebar-eyebrow">Academic Suite</p>
-              <p className="sidebar-name">Student Records</p>
+              <p className="sidebar-name">Gradely</p>
             </div>
           </div>
         )}

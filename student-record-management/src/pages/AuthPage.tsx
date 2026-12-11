@@ -96,8 +96,8 @@ const AuthPage = () => {
       alignItems: 'center',
       justifyContent: 'center',
       background: isDark
-        ? 'radial-gradient(circle at top right, #1e1b4b 0%, #0a0f1e 40%, #020617 100%), radial-gradient(circle at bottom left, #0d2a2a 0%, transparent 50%)'
-        : 'radial-gradient(circle at top, #fefce8 0%, #f0fdf4 50%, #eef2ff 100%)',
+        ? 'radial-gradient(circle at 85% 0%, rgba(114,117,246,0.35) 0%, transparent 45%), radial-gradient(circle at 10% 100%, rgba(45,212,191,0.14) 0%, transparent 45%), linear-gradient(160deg, #161b3a 0%, #121731 100%)'
+        : 'radial-gradient(circle at 85% 0%, rgba(99,102,241,0.22) 0%, transparent 45%), radial-gradient(circle at 10% 100%, rgba(20,184,166,0.16) 0%, transparent 45%), linear-gradient(160deg, #f5f7ff 0%, #eaeffa 100%)',
       padding: '24px 16px',
       fontFamily: 'Instrument Sans, sans-serif',
       position: 'relative',
@@ -152,11 +152,10 @@ const AuthPage = () => {
           <h1 style={{
             fontSize: 32, fontWeight: 600, color: 'var(--text-primary)',
             letterSpacing: '-0.01em', margin: '0 0 4px 0',
-            fontFamily: 'Fraunces, Georgia, serif',
+            fontFamily: "'Plus Jakarta Sans', sans-serif",
             fontOpticalSizing: 'auto',
-            fontVariationSettings: "'SOFT' 60, 'WONK' 1",
           }}>
-            {mode === 'mfa' ? 'Two-Factor Auth' : 'Student Records'}
+            {mode === 'mfa' ? 'Two-Factor Auth' : 'Gradely'}
           </h1>
           <p style={{
             fontSize: 11, fontWeight: 700, letterSpacing: '0.05em',
@@ -168,7 +167,7 @@ const AuthPage = () => {
         </div>
 
         <div style={{
-          backgroundColor: isDark ? 'rgba(18, 20, 29, 0.5)' : 'rgba(255, 255, 255, 0.7)',
+          backgroundColor: isDark ? 'rgba(29, 36, 68, 0.62)' : 'rgba(255, 255, 255, 0.82)',
           backdropFilter: 'blur(20px)',
           WebkitBackdropFilter: 'blur(20px)',
           borderRadius: 24,
@@ -415,7 +414,7 @@ const AuthPage = () => {
                   border: 'none',
                   cursor: loading ? 'not-allowed' : 'pointer',
                   backgroundColor: mode === 'mfa' ? '#a855f7' : 'var(--accent)',
-                  color: mode === 'mfa' ? '#ffffff' : '#09090b',
+                  color: '#ffffff',
                   fontSize: 14,
                   fontWeight: 700,
                   fontFamily: 'inherit',

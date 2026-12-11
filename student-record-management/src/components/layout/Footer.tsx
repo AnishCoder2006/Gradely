@@ -27,7 +27,7 @@ export const Footer = () => {
           color: 'var(--text-secondary)',
           letterSpacing: '-0.01em',
         }}>
-          Student Records
+          Gradely
         </span>
         <span style={{ color: 'var(--border-strong)', fontSize: 14, lineHeight: 1 }}>·</span>
         <span style={{
@@ -58,7 +58,7 @@ export const Footer = () => {
           fontFamily: "'Instrument Sans', sans-serif",
           color: 'var(--text-muted)',
         }}>
-          © {currentYear} Student Records
+          © {currentYear} Gradely
         </span>
       </div>
     </footer>

@@ -84,16 +84,17 @@ export const Sidebar = () => {
                   width: 28,
                   height: 28,
                   borderRadius: 7,
-                  backgroundColor: 'var(--accent)',
-                  color: '#000',
+                  background: 'linear-gradient(135deg, #6366f1 0%, #0d9488 100%)',
+                  color: '#ffffff',
                   fontWeight: 700,
                   display: 'flex',
                   alignItems: 'center',
                   justifyContent: 'center',
                   fontSize: 14,
                 }}
+                aria-hidden="true"
               >
-                S
+                <GraduationCap size={16} strokeWidth={2.1} />
               </div>
               <span
                 style={{
@@ -103,7 +104,7 @@ export const Sidebar = () => {
                   whiteSpace: 'nowrap',
                 }}
               >
-                Student Records
+                Gradely
               </span>
             </div>
           )}

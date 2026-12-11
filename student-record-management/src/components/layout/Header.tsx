@@ -68,13 +68,13 @@ export const Header = () => {
               height: 32,
               fontSize: 11,
               fontWeight: 700,
-              background: `linear-gradient(135deg, ${roleBadge.color}, ${roleBadge.color}aa)`,
+              background: `linear-gradient(135deg, ${roleBadge.color}, color-mix(in srgb, ${roleBadge.color} 70%, #0f172a))`,
               color: '#ffffff',
               borderRadius: 8,
               display: 'flex',
               alignItems: 'center',
               justifyContent: 'center',
-              boxShadow: `0 2px 8px ${roleBadge.color}33`,
+              boxShadow: `0 2px 8px color-mix(in srgb, ${roleBadge.color} 25%, transparent)`,
             }}
           >
             {initials}

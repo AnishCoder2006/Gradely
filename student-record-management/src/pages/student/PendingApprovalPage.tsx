@@ -92,7 +92,7 @@ const PendingApprovalPage = () => {
           <h1 style={{
             fontSize: 30, fontWeight: 600, color: '#fff',
             letterSpacing: '-0.01em', margin: '0 0 4px',
-            fontFamily: 'Fraunces, Georgia, serif',
+            fontFamily: "'Plus Jakarta Sans', sans-serif",
           }}>
             Registration Submitted
           </h1>

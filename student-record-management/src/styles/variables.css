@@ -1,15 +1,15 @@
 :root {
   /* Academic paper and ink surfaces. */
-  --bg-base: #eef3f8;
-  --bg-base-end: #e4ebf4;
-  --bg-recessed: #e8eef6;
+  --bg-base: #eef1fb;
+  --bg-base-end: #e6ecf8;
+  --bg-recessed: #f1f4fb;
   --bg-card: #ffffff;
   --bg-elevated: #ffffff;
   
   /* Light sidebar surfaces */
   --bg-sidebar: #ffffff;
-  --bg-sidebar-hover: #F5F6FA;
-  --bg-sidebar-active: #EEF0FF;
+  --bg-sidebar-hover: #f3f4fb;
+  --bg-sidebar-active: #eceeff;
 
   /* Typography Colors */
   --text-primary: #0f172a;
@@ -27,8 +27,8 @@
   --data-accent-subtle: #ccfbf1;
 
   /* Refined, thin, high-contrast borders */
-  --border: rgba(15, 23, 42, 0.08);
-  --border-strong: rgba(15, 23, 42, 0.15);
+  --border: rgba(15, 23, 42, 0.10);
+  --border-strong: rgba(15, 23, 42, 0.18);
 
   /* Status Colors */
   --success: #0d9488;       /* Vibrant teal-green */
@@ -56,17 +56,6 @@
   --inactive: #64748b;
   --inactive-bg: #f1f5f9;
 
-  /* Semantic role and status tokens — use these instead of page-specific hex values */
-  --role-admin: #4f46e5;
-  --role-teacher: #0284c7;
-  --role-student: #0891b2;
-  --info: #0284c7;
-  --info-bg: #f0f9ff;
-  --pending: #d97706;
-  --pending-bg: #fff7ed;
-  --inactive: #64748b;
-  --inactive-bg: #f1f5f9;
-
   /* Layout and border radius */
   --sidebar-width: 250px;
   --radius-sm: 10px;
@@ -76,7 +65,7 @@
   --radius-shell: 22px;
 
   /* Multi-layered soft organic shadows */
-  --shadow-card: 0 1px 3px rgba(0,0,0,0.02), 0 4px 12px rgba(0,0,0,0.03), 0 0 0 1px rgba(15,23,42,0.04);
+  --shadow-card: 0 1px 2px rgba(15,23,42,0.04), 0 8px 24px -8px rgba(49,46,129,0.10), 0 0 0 1px rgba(15,23,42,0.04);
   --shadow-raised: 0 4px 6px -1px rgba(0,0,0,0.01), 0 16px 40px -4px rgba(0,0,0,0.04), 0 0 0 1px rgba(15,23,42,0.04);
   --shadow-dropdown: 0 10px 40px -10px rgba(0,0,0,0.12), 0 0 0 1px rgba(15,23,42,0.06);
 
@@ -85,39 +74,39 @@
 
 .dark {
   /* Dark Mode Base Backgrounds */
-  --bg-base: #0B0E1A;
-  --bg-base-end: #10162B;
-  --bg-gradient-end: #10162B;
-  --bg-recessed: #10162B;
-  --bg-card: #161C2F;
-  --surface-card: #161C2F;
-  --bg-elevated: #1C2338;
-  --surface-card-hover: #1C2338;
-  --bg-sidebar: #0a0e19;
-  --bg-sidebar-hover: #141c2e;
-  --bg-sidebar-active: #1a253d;
+  --bg-base: #121731;
+  --bg-base-end: #191f3d;
+  --bg-gradient-end: #191f3d;
+  --bg-recessed: #171c38;
+  --bg-card: #1d2444;
+  --surface-card: #1d2444;
+  --bg-elevated: #252d52;
+  --surface-card-hover: #252d52;
+  --bg-sidebar: #161b36;
+  --bg-sidebar-hover: #20274a;
+  --bg-sidebar-active: #2a3260;
 
   /* Typography Colors */
   --text-primary: #F5F6FA;
-  --text-secondary: #8B93AC;
-  --text-muted: #8B93AC;
-  --text-sidebar: #64748b;
+  --text-secondary: #b0b8d4;
+  --text-muted: #949dbc;
+  --text-sidebar: #a3abc9;
   --text-sidebar-active: #f8fafc;
   --text-on-yellow: #ffffff;
 
   /* Shared indigo-led accent system */
   --accent-primary: #6366F1;
   --accent-primary-muted: #A5A6F6;
-  --accent: #6366F1;
-  --accent-hover: #6366F1;
-  --accent-subtle: rgba(165, 166, 246, 0.15);
-  --data-accent: #A5A6F6;
-  --data-accent-subtle: rgba(165, 166, 246, 0.15);
+  --accent: #7275f6;
+  --accent-hover: #5b5ef0;
+  --accent-subtle: rgba(129, 140, 248, 0.18);
+  --data-accent: #2dd4bf;
+  --data-accent-subtle: rgba(45, 212, 191, 0.16);
 
   /* High contrast dark borders - define card edges clearly */
-  --border: #262E47;
-  --border-subtle: #262E47;
-  --border-strong: #262E47;
+  --border: #2e375f;
+  --border-subtle: #283056;
+  --border-strong: #3a4573;
 
   /* Status Colors */
   --status-success: #34D399;
@@ -147,19 +136,9 @@
   --inactive: #94a3b8;
   --inactive-bg: rgba(148, 163, 184, 0.12);
 
-  --role-admin: #818cf8;
-  --role-teacher: #38bdf8;
-  --role-student: #22d3ee;
-  --info: #38bdf8;
-  --info-bg: rgba(56, 189, 248, 0.12);
-  --pending: #fb923c;
-  --pending-bg: rgba(251, 146, 60, 0.12);
-  --inactive: #94a3b8;
-  --inactive-bg: rgba(148, 163, 184, 0.12);
-
   /* Shadows for card pop */
-  --shadow-card: 0 4px 20px -2px rgba(0,0,0,0.5), 0 0 0 1px rgba(255,255,255,0.06);
-  --shadow-raised: 0 8px 24px -4px rgba(0,0,0,0.6), 0 0 0 1px rgba(255,255,255,0.08);
+  --shadow-card: 0 10px 30px -12px rgba(5,8,25,0.55), inset 0 1px 0 rgba(255,255,255,0.04);
+  --shadow-raised: 0 16px 40px -12px rgba(5,8,25,0.65), inset 0 1px 0 rgba(255,255,255,0.06);
   
   --noise-opacity: 0.025;
 }
